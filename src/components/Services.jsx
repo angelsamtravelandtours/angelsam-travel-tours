@@ -6,6 +6,21 @@ import ServiceCard from "./ServiceCard.jsx";
 function Services() {
   const [selectedService, setSelectedService] = useState(null);
 
+  const handleInquiryClick = (service) => {
+    setSelectedService(null);
+
+    window.setTimeout(() => {
+      const form = document.querySelector("#inquiry-form");
+
+      form?.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.dispatchEvent(
+        new CustomEvent("angelsam:inquire-tour", {
+          detail: { title: service.title },
+        })
+      );
+    }, 80);
+  };
+
   useEffect(() => {
     if (!selectedService) {
       document.body.style.overflow = "";
@@ -92,18 +107,26 @@ function Services() {
                     >
                       Open Full-size Poster
                     </a>
-                    <a className="button button-primary" href="#contact">
+                    <button
+                      className="button button-primary"
+                      type="button"
+                      onClick={() => handleInquiryClick(selectedService)}
+                    >
                       Inquire About This Tour
-                    </a>
+                    </button>
                   </div>
                 </>
               ) : (
                 <div className="offer-details-fallback">
                   <h3>Poster to be added</h3>
                   <p>{selectedService.description}</p>
-                  <a className="button button-primary" href="#contact">
+                  <button
+                    className="button button-primary"
+                    type="button"
+                    onClick={() => handleInquiryClick(selectedService)}
+                  >
                     Inquire About This Tour
-                  </a>
+                  </button>
                 </div>
               )}
             </div>

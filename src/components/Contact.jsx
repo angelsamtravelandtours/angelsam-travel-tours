@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { contactDetails } from "../data/contact.js";
 import { services } from "../data/services.js";
 import SectionTitle from "./SectionTitle.jsx";
@@ -7,6 +7,34 @@ const travelInterests = services.map((service) => service.title);
 
 function Contact() {
   const [submitted, setSubmitted] = useState(false);
+  const [selectedInterest, setSelectedInterest] = useState("");
+  const [promptedTour, setPromptedTour] = useState("");
+
+  useEffect(() => {
+    const handleTourInquiry = (event) => {
+      const title = event.detail?.title;
+
+      if (!title) {
+        return;
+      }
+
+      setSelectedInterest(title);
+      setPromptedTour(title);
+      setSubmitted(false);
+
+      window.setTimeout(() => {
+        document
+          .querySelector('#inquiry-form input[name="name"]')
+          ?.focus({ preventScroll: true });
+      }, 220);
+    };
+
+    window.addEventListener("angelsam:inquire-tour", handleTourInquiry);
+
+    return () => {
+      window.removeEventListener("angelsam:inquire-tour", handleTourInquiry);
+    };
+  }, []);
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -49,6 +77,8 @@ function Contact() {
       subject
     )}&body=${encodeURIComponent(body)}`;
     setSubmitted(true);
+    setPromptedTour("");
+    setSelectedInterest("");
     event.currentTarget.reset();
   };
 
@@ -103,7 +133,16 @@ function Contact() {
           </dl>
         </div>
 
-        <form className="contact-form" onSubmit={handleSubmit}>
+        <form
+          className={`contact-form ${promptedTour ? "is-ready" : ""}`}
+          id="inquiry-form"
+          onSubmit={handleSubmit}
+        >
+          {promptedTour ? (
+            <p className="form-note inquiry-ready-note form-wide" role="status">
+              Inquiry form ready for {promptedTour}.
+            </p>
+          ) : null}
           <label>
             Full Name
             <input name="name" type="text" autoComplete="name" required />
@@ -118,7 +157,15 @@ function Contact() {
           </label>
           <label>
             Travel Interest
-            <select name="interest" defaultValue="" required>
+            <select
+              name="interest"
+              value={selectedInterest}
+              onChange={(event) => {
+                setSelectedInterest(event.target.value);
+                setPromptedTour("");
+              }}
+              required
+            >
               <option value="" disabled>
                 Select a travel interest
               </option>

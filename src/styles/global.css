@@ -774,6 +774,13 @@ a {
   box-shadow: var(--shadow-card);
 }
 
+.contact-form.is-ready {
+  border-color: rgba(150, 129, 109, 0.72);
+  box-shadow:
+    0 0 0 4px rgba(150, 129, 109, 0.14),
+    var(--shadow-card);
+}
+
 .contact-form label {
   display: grid;
   gap: 8px;
@@ -857,6 +864,11 @@ a {
   color: var(--color-navy);
   background: #f2eee8;
   font-weight: 750;
+}
+
+.inquiry-ready-note {
+  border: 1px solid rgba(150, 129, 109, 0.28);
+  background: #fbf8f1;
 }
 
 .site-footer {
