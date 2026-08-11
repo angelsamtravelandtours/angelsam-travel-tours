@@ -1,7 +1,7 @@
 export const contactDetails = {
   phone: "+63 905 944 8960",
   phoneRaw: "+639059448960",
-  email: "inquiry.angelsamtravels@gmail.com",
+  email: "angelsamtravelandtours@gmail.com",
   facebook: "AngelSam Travel & Tours",
   facebookUrl: "https://www.facebook.com/search/top?q=AngelSam%20Travel%20%26%20Tours",
   location: "Mariveles, Bataan",
