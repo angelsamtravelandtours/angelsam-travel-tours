@@ -1,10 +1,11 @@
-import { contactDetails } from "../data/contact.js";
-import logo from "../assets/images/angelsam-logo.jpg";
+import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { buildWhatsAppUrl, contactDetails } from "../data/contact.js";
+import Brand from "./Brand.jsx";
 
 const links = [
-  { label: "Home", href: "#home" },
   { label: "Offers", href: "#offers" },
   { label: "About", href: "#about" },
+  { label: "Services", href: "#services" },
   { label: "Reviews", href: "#reviews" },
   { label: "Contact", href: "#contact" },
 ];
@@ -15,19 +16,19 @@ function Footer() {
   return (
     <footer className="site-footer">
       <div className="container footer-grid">
-        <div>
-          <a className="footer-brand" href="#home">
-            <img
-              className="footer-logo"
-              src={logo}
-              alt="AngelSam Travel & Tours"
-            />
+        <div className="footer-intro">
+          <a className="footer-brand" href="#home" aria-label="AngelSam home">
+            <Brand inverse />
           </a>
-          <p>Crafting journeys beyond ordinary travel</p>
+          <p>
+            Travel planning for Bataan experiences, destinations across the Philippines,
+            educational tours, and organized group trips.
+          </p>
         </div>
+
         <div>
-          <h2>Quick links</h2>
-          <ul>
+          <h2>Explore</h2>
+          <ul className="footer-links">
             {links.map((link) => (
               <li key={link.href}>
                 <a href={link.href}>{link.label}</a>
@@ -35,34 +36,35 @@ function Footer() {
             ))}
           </ul>
         </div>
+
         <div>
-          <h2>Contact details</h2>
-          <p>
-            Phone: <a href={`tel:${contactDetails.phoneRaw}`}>{contactDetails.phone}</a>
-          </p>
-          <p>
-            Email: <a href={`mailto:${contactDetails.email}`}>{contactDetails.email}</a>
-          </p>
-          <p>
-            Facebook:{" "}
-            <a href={contactDetails.facebookUrl} target="_blank" rel="noreferrer">
-              {contactDetails.facebook}
-            </a>
-          </p>
-          <p>
-            WhatsApp:{" "}
-            <a href={contactDetails.whatsappUrl} target="_blank" rel="noreferrer">
-              {contactDetails.phone}
-            </a>
-          </p>
-          <p>
-            Viber: <a href={contactDetails.viberUrl}>{contactDetails.phone}</a>
-          </p>
-          <p>Business Location: {contactDetails.location}</p>
+          <h2>Contact</h2>
+          <ul className="footer-contact">
+            <li>
+              <Phone aria-hidden="true" size={17} />
+              <a href={`tel:${contactDetails.phoneRaw}`}>{contactDetails.phone}</a>
+            </li>
+            <li>
+              <Mail aria-hidden="true" size={17} />
+              <a href={`mailto:${contactDetails.email}`}>{contactDetails.email}</a>
+            </li>
+            <li>
+              <MessageCircle aria-hidden="true" size={17} />
+              <a href={buildWhatsAppUrl()} target="_blank" rel="noreferrer">
+                WhatsApp
+              </a>
+            </li>
+            <li>
+              <MapPin aria-hidden="true" size={17} />
+              <span>{contactDetails.location}</span>
+            </li>
+          </ul>
         </div>
       </div>
+
       <div className="container footer-bottom">
         <p>Copyright {year} AngelSam Travel & Tours. All rights reserved.</p>
+        <p>Package rates and availability are subject to final confirmation.</p>
       </div>
     </footer>
   );

@@ -1,188 +1,338 @@
-import topDestinationsPremium from "../assets/offers/bataan-top-destinations-premium.jpg";
-import topDestinationsOwnCar from "../assets/offers/bataan-top-destinations-own-car.jpg";
-import coron from "../assets/offers/coron.jpg";
-import philippinesTopDestinations from "../assets/offers/philippines-top-destinations.jpg";
-import corregidorDayTour from "../assets/offers/corregidor-day-tour.jpg";
-import corregidorVanTransfer from "../assets/offers/corregidor-with-van-transfer.jpg";
-import corregidorCamping from "../assets/offers/corregidor-camping.jpg";
-import marivelesTourismCircuit from "../assets/offers/mariveles-tourism-circuit.jpg";
-import lasCasasVan from "../assets/offers/las-casas-day-tour-with-van.jpg";
-import bnppMountSamat from "../assets/offers/bataan-nuclear-power-plant-mount-samat.jpg";
-import camayaCoast from "../assets/offers/camaya-coast-laki-five-fingers.jpg";
-import fiveFingersDayTour from "../assets/offers/five-fingers-laki-beach-day-tour.jpg";
-import fiveFingersCamping from "../assets/offers/five-fingers-laki-beach-camping.jpg";
-import fiveFingersResort from "../assets/offers/five-fingers-laki-beach-resort.jpg";
-import playaLaCaleta from "../assets/offers/playa-la-caleta-overnight.jpg";
-import baguio from "../assets/offers/baguio.jpg";
-import cover1 from "../assets/offer-covers/1.jpg";
-import cover2 from "../assets/offer-covers/2.jpg";
-import cover3 from "../assets/offer-covers/3.jpg";
-import cover4 from "../assets/offer-covers/4.jpg";
-import cover5 from "../assets/offer-covers/5.jpg";
-import cover6 from "../assets/offer-covers/6.jpg";
-import cover7 from "../assets/offer-covers/7.jpg";
-import cover8 from "../assets/offer-covers/8.jpg";
-import cover9 from "../assets/offer-covers/9.jpg";
-import cover10 from "../assets/offer-covers/10.webp";
-import cover11 from "../assets/offer-covers/11.jpg";
-import cover12 from "../assets/offer-covers/12.jpg";
-import cover13 from "../assets/offer-covers/13.jpg";
-import cover14 from "../assets/offer-covers/14.jpg";
-import cover15 from "../assets/offer-covers/15.jpg";
-import cover16 from "../assets/offer-covers/16.jpg";
+const posterModules = import.meta.glob("../assets/posters/*.webp", {
+  eager: true,
+  import: "default",
+});
+
+const coverModules = import.meta.glob("../assets/offer-covers/*.{jpg,jpeg,png,webp}", {
+  eager: true,
+  import: "default",
+});
+
+function indexAssets(modules) {
+  return Object.fromEntries(
+    Object.entries(modules).map(([path, asset]) => {
+      const match = path.match(/\/(\d+)\.[^.]+$/);
+      return [Number(match?.[1]), asset];
+    })
+  );
+}
+
+const posters = indexAssets(posterModules);
+const covers = indexAssets(coverModules);
+
+const offer = (id, details) => ({
+  id,
+  cover: covers[id],
+  poster: posters[id],
+  posterAlt: `${details.title} package poster with rates, inclusions, and itinerary`,
+  isNew: id >= 17,
+  ...details,
+});
+
+export const offerFilters = [
+  { id: "all", label: "All offers" },
+  { id: "bataan", label: "Bataan & Corregidor" },
+  { id: "philippines", label: "Philippine getaways" },
+  { id: "educational", label: "Educational tours" },
+];
 
 export const services = [
-  {
-    title: "Bataan Top Destinations",
-    category: "Bataan",
+  offer(1, {
+    title: "Discover Bataan: Top Destinations",
+    group: "bataan",
+    category: "Multi-day circuit",
+    location: "Bataan",
+    duration: "3 days, 2 nights",
+    price: "From PHP 7,950",
     description:
-      "Premium Bataan top destinations package poster with resort stay, breakfast, Las Casas, Camaya Coast, Corregidor, Mt. Samat, side trips, and van transfers.",
-    cover: cover1,
-    poster: topDestinationsPremium,
-    posterAlt: "Bataan Top Destinations package poster",
-  },
-  {
-    title: "Bataan Top Destinations - Own Car",
-    category: "Bataan",
+      "A premium Bataan circuit with resort stays and combinations of Las Casas, Camaya Coast, Corregidor, Mount Samat, heritage stops, and transfers.",
+    tags: ["Resort stay", "Heritage", "Transfers"],
+  }),
+  offer(2, {
+    title: "Bataan Top Destinations: Own Car",
+    group: "bataan",
+    category: "Self-drive circuit",
+    location: "Bataan",
+    duration: "3 days, 2 nights",
+    price: "From PHP 6,450",
     description:
-      "Bataan top destinations package arranged for guests traveling via own car.",
-    cover: cover2,
-    poster: topDestinationsOwnCar,
-    posterAlt: "Bataan Top Destinations own car arrangement poster",
-  },
-  {
+      "A flexible Bataan itinerary for guests traveling by private vehicle, with resort options, guided experiences, and breakfast.",
+    tags: ["Own car", "Resort stay", "Guide"],
+  }),
+  offer(3, {
     title: "Philippines Top Destinations",
-    category: "Philippines",
+    group: "overview",
+    category: "Package overview",
+    location: "Multiple destinations",
+    duration: "Day and multi-day tours",
+    price: "From PHP 2,599",
     description:
-      "Philippines top destinations flyer featuring Bataan, Corregidor, Tagaytay and MOA, Baguio, Boracay, and Coron sample packages.",
-    cover: cover3,
-    poster: philippinesTopDestinations,
-    posterAlt: "Philippines top destinations flyer with Bataan, Corregidor, Tagaytay, Baguio, Boracay, and Coron packages",
-  },
-  {
-    title: "Corregidor Day Tour",
-    category: "Corregidor",
+      "An overview of selected Bataan, Corregidor, Tagaytay, Baguio, Boracay, and Coron travel packages.",
+    tags: ["Best sellers", "Multiple destinations"],
+  }),
+  offer(4, {
+    title: "Corregidor Historical Day Tour",
+    group: "bataan",
+    category: "Heritage day tour",
+    location: "Corregidor Island",
+    duration: "Day tour",
+    price: "From PHP 2,599",
     description:
-      "Day tour package with outrigger boat ride, tour vehicle, island entrance fee, historical tour, guide, and lunch.",
-    cover: cover4,
-    poster: corregidorDayTour,
-    posterAlt: "Corregidor Day Tour poster with rates, inclusions, and itinerary",
-  },
-  {
-    title: "Corregidor with Van Transfer",
-    category: "Corregidor",
+      "A guided Corregidor historical tour with round-trip boat ride from Mariveles, island transport, entrance fees, and lunch.",
+    tags: ["Boat transfer", "Guide", "Lunch"],
+  }),
+  offer(5, {
+    title: "Mount Samat & Corregidor",
+    group: "bataan",
+    category: "Heritage day tour",
+    location: "Bataan & Corregidor",
+    duration: "Day tour",
+    price: "From PHP 3,999",
     description:
-      "Corregidor day tour package with Manila to Bataan van transfer, boat ride, tour vehicle, historical route, and guide.",
-    cover: cover5,
-    poster: corregidorVanTransfer,
-    posterAlt: "Corregidor with van transfer poster with rates, inclusions, and itinerary",
-  },
-  {
-    title: "Corregidor Camping",
-    category: "Corregidor",
+      "A full heritage route combining Corregidor, Mount Samat, Balanga landmarks, van transfers, and guided touring.",
+    tags: ["Van transfer", "Guide", "Lunch"],
+  }),
+  offer(6, {
+    title: "Corregidor Tour & Overnight Camping",
+    group: "bataan",
+    category: "Camping experience",
+    location: "Corregidor Island",
+    duration: "2 days, 1 night",
+    price: "From PHP 3,299",
     description:
-      "Overnight camping package in Corregidor with boat ride, island entrance, tent pitching, and South Beach camping area.",
-    cover: cover6,
-    poster: corregidorCamping,
-    posterAlt: "Corregidor overnight camping poster with rates, inclusions, and itinerary",
-  },
-  {
+      "A historical island tour followed by an overnight camping experience at South Beach, with boat transfers and a guide.",
+    tags: ["Camping", "Boat transfer", "Guide"],
+  }),
+  offer(7, {
     title: "Mariveles Tourism Circuit",
-    category: "Mariveles",
+    group: "bataan",
+    category: "Local circuit",
+    location: "Mariveles, Bataan",
+    duration: "Day and multi-day tours",
+    price: "From PHP 2,450",
     description:
-      "Mariveles tourism circuit package with day tour or overnight options, Mt. Samat and Bataan heritage stops, guide, and van transfer.",
-    cover: cover7,
-    poster: marivelesTourismCircuit,
-    posterAlt: "Mariveles Tourism Circuit poster with bronze, silver, and gold packages",
-  },
-  {
+      "Explore Mariveles, Five Fingers, Camaya Coast, Mount Samat, Corregidor, and nearby heritage destinations through three package levels.",
+    tags: ["Mariveles", "Coast", "Heritage"],
+  }),
+  offer(8, {
     title: "Las Casas Day Tour with Van",
-    category: "Bataan",
+    group: "bataan",
+    category: "Heritage day tour",
+    location: "Bagac, Bataan",
+    duration: "Day tour",
+    price: "From PHP 4,199",
     description:
-      "Las Casas Filipinas de Acuzar day tour with van transfer, Balsa River cruise, set lunch, guided walking tour, beach access, and Tranvia ride.",
-    cover: cover8,
-    poster: lasCasasVan,
-    posterAlt: "Las Casas day tour with van transfer poster with rates, inclusions, and itinerary",
-  },
-  {
-    title: "Bataan Nuclear Power Plant & Mount Samat",
-    category: "Educational",
+      "A Las Casas Filipinas de Acuzar experience with Manila-Bataan transfers, guided walking tour, river cruise, lunch, and beach access.",
+    tags: ["Van transfer", "Lunch", "Heritage"],
+  }),
+  offer(9, {
+    title: "BNPP & Mount Samat",
+    group: "bataan",
+    category: "Educational heritage",
+    location: "Morong & Pilar, Bataan",
+    duration: "Day tour",
+    price: "From PHP 2,499",
     description:
-      "Tour featuring BNPP insight tour, Mount Samat guided tour, Friendship Tower, WWII Museum, and related Bataan stops.",
-    cover: cover9,
-    poster: bnppMountSamat,
-    posterAlt: "Bataan Nuclear Power Plant and Mount Samat tour poster with rates and itinerary",
-  },
-  {
-    title: "Camaya Coast Day Tour with Resort Accommodation",
-    category: "Resort",
+      "An educational route through the Bataan Nuclear Power Plant, Mount Samat, WWII Museum, and selected Balanga heritage stops.",
+    tags: ["Educational", "Guide", "Van transfer"],
+  }),
+  offer(10, {
+    title: "Camaya, Five Fingers & Laki Beach",
+    group: "bataan",
+    category: "Beach escape",
+    location: "Mariveles, Bataan",
+    duration: "2 days, 1 night",
+    price: "From PHP 2,499",
     description:
-      "Bataan 2D1N package combining Camaya Coast, Laki Beach, Five Fingers, and guesthouse stay options.",
-    cover: cover10,
-    poster: camayaCoast,
-    posterAlt: "Camaya Coast, Laki Beach, and Five Fingers package poster",
-  },
-  {
-    title: "Five Fingers & Laki Beach Tour",
-    category: "Beach",
+      "A four-in-one coastal getaway with Five Fingers island hopping, Laki Beach, Camaya Coast access, and guesthouse accommodation.",
+    tags: ["Own car", "Guesthouse", "Island hopping"],
+  }),
+  offer(11, {
+    title: "Five Fingers & Laki Beach Day Tour",
+    group: "bataan",
+    category: "Island hopping",
+    location: "Mariveles, Bataan",
+    duration: "Day tour",
+    price: "From PHP 850",
     description:
-      "Day tour for Five Fingers and Laki Beach with island hopping, boat fee, life vest, entrance fee, environmental fee, and first aid kit.",
-    cover: cover11,
-    poster: fiveFingersDayTour,
-    posterAlt: "Five Fingers and Laki Beach day tour poster with rates, inclusions, and itinerary",
-  },
-  {
-    title: "Five Fingers & Laki Beach Camping Style",
-    category: "Beach",
+      "A day of island hopping, swimming, caving, snorkeling, and coastal exploration around Five Fingers and Laki Beach.",
+    tags: ["Boat tour", "Beach", "Adventure"],
+  }),
+  offer(12, {
+    title: "Five Fingers & Laki Beach Camping",
+    group: "bataan",
+    category: "Camping experience",
+    location: "Mariveles, Bataan",
+    duration: "2 days, 1 night",
+    price: "From PHP 999",
     description:
-      "Camping-style Five Fingers and Laki Beach package with island hopping, camping inclusions, optional add-ons, and overnight itinerary.",
-    cover: cover12,
-    poster: fiveFingersCamping,
-    posterAlt: "Five Fingers and Laki Beach camping style poster with rates and itinerary",
-  },
-  {
-    title: "Five Fingers & Laki Beach with Resort Accommodation",
-    category: "Beach",
+      "An overnight coastal camping package with island hopping, Laki Beach leisure time, and essential tour fees included.",
+    tags: ["Camping", "Boat tour", "Beach"],
+  }),
+  offer(13, {
+    title: "Five Fingers with Resort Stay",
+    group: "bataan",
+    category: "Beach escape",
+    location: "Mariveles, Bataan",
+    duration: "2 days, 1 night",
+    price: "From PHP 1,699",
     description:
-      "Five Fingers and Laki Beach overnight package with resort accommodation, breakfast options, island hopping, and guesthouse amenities.",
-    cover: cover13,
-    poster: fiveFingersResort,
-    posterAlt: "Five Fingers and Laki Beach with resort accommodation poster",
-  },
-  {
+      "Pair Five Fingers and Laki Beach with a guesthouse or resort stay, including island hopping and optional breakfast.",
+    tags: ["Resort stay", "Island hopping", "Beach"],
+  }),
+  offer(14, {
     title: "Playa La Caleta Overnight",
-    category: "Beach",
+    group: "bataan",
+    category: "Island resort",
+    location: "Bagac, Bataan",
+    duration: "2 days, 1 night",
+    price: "From PHP 2,499",
     description:
-      "Playa Tour Package A in Morong, Bataan with private boat transfer, island hopping, welcome drinks, breakfast, and overnight gazebo stay.",
-    cover: cover14,
-    poster: playaLaCaleta,
-    posterAlt: "Playa La Caleta overnight tour package poster with inclusions and rates",
-  },
-  {
-    title: "Baguio",
-    category: "Philippines",
+      "A private boat transfer, island hopping route, breakfast, pool and beach access, and overnight gazebo stay at Playa La Caleta.",
+    tags: ["Resort stay", "Island hopping", "Breakfast"],
+  }),
+  offer(15, {
+    title: "Baguio Exclusive",
+    group: "philippines",
+    category: "Highland getaway",
+    location: "Baguio City",
+    duration: "Day tour to 3 days",
+    price: "From PHP 1,799",
     description:
-      "Exclusive Baguio tour package for 3 days and 2 nights with 3-star hotel, free breakfast, full-day city tour, private van transport, and stress-free itinerary.",
-    cover: cover15,
-    poster: baguio,
-    posterAlt: "Baguio exclusive tour poster with 3 days and 2 nights package details",
-  },
-  {
-    title: "Coron",
-    category: "Philippines",
+      "Choose a curated Baguio day tour or a hotel package with breakfast, private transportation, and a dedicated coordinator.",
+    tags: ["Private transport", "Hotel", "City tour"],
+  }),
+  offer(16, {
+    title: "Coron Island Escape",
+    group: "philippines",
+    category: "Island getaway",
+    location: "Coron, Palawan",
+    duration: "3 to 4 days",
+    price: "From PHP 7,500",
     description:
-      "Coron tour packages with 4 days and 3 nights or 3 days and 2 nights options, accommodations, round-trip airport transfers, island hopping, entrance fees, buffet lunch, city tours, transfers, and daily breakfast.",
-    cover: cover16,
-    poster: coron,
-    posterAlt: "Coron tour packages poster with 4 days 3 nights and 3 days 2 nights options",
-  },
+      "A Coron resort package with daily breakfast, city transfers, airport transfers, and one- or two-day island hopping options.",
+    tags: ["Resort stay", "Island hopping", "Transfers"],
+  }),
+  offer(17, {
+    title: "Boracay Beach Escape",
+    group: "philippines",
+    category: "Island getaway",
+    location: "Boracay, Aklan",
+    duration: "3 to 4 days",
+    price: "From PHP 7,500",
+    description:
+      "A Boracay stay with daily breakfast, Caticlan land-and-sea transfers, pool access, and White Beach or Diniwid accommodation options.",
+    tags: ["New", "Resort stay", "Transfers"],
+  }),
+  offer(18, {
+    title: "Tagaytay Curated Tour",
+    group: "philippines",
+    category: "Highland getaway",
+    location: "Tagaytay, Cavite",
+    duration: "Day tour to 3 days",
+    price: "From PHP 2,850",
+    description:
+      "A private Tagaytay itinerary with hotel options, breakfast, transportation, dining experiences, and scenic stops.",
+    tags: ["New", "Private transport", "Hotel"],
+  }),
+  offer(19, {
+    title: "La Jolla Bataan Resort",
+    group: "bataan",
+    category: "Resort escape",
+    location: "Bagac, Bataan",
+    duration: "2 days, 1 night",
+    price: "From PHP 4,750",
+    description:
+      "A family resort stay with breakfast, pool and beach use, shuttle service, Manila-Bataan transfers, and an optional Mount Samat side trip.",
+    tags: ["New", "Resort stay", "Transfers"],
+  }),
+  offer(20, {
+    title: "World War II Bataan Tour",
+    group: "bataan",
+    category: "Historical day tour",
+    location: "Bataan",
+    duration: "Day tour",
+    price: "PHP 2,599",
+    description:
+      "An exclusive WWII route covering Mount Samat, Mariveles landmarks, museums, memorials, and selected heritage sites.",
+    tags: ["New", "History", "Transfers"],
+  }),
+  offer(21, {
+    title: "WWII Bataan & Corregidor",
+    group: "bataan",
+    category: "Historical day tour",
+    location: "Bataan & Corregidor",
+    duration: "Day tour",
+    price: "PHP 4,500",
+    description:
+      "A combined Bataan and Corregidor heritage tour with Mount Samat, memorial sites, transfers, guided stops, and lunch.",
+    tags: ["New", "History", "Lunch"],
+  }),
+  offer(22, {
+    title: "WWII & BNPP Bataan Tour",
+    group: "bataan",
+    category: "Educational heritage",
+    location: "Bataan",
+    duration: "Day tour",
+    price: "PHP 2,599",
+    description:
+      "A Bataan educational circuit combining WWII landmarks, Mount Samat, the Bataan Nuclear Power Plant, and heritage stops.",
+    tags: ["New", "Educational", "Transfers"],
+  }),
+  offer(23, {
+    title: "Luxury in Bataan",
+    group: "bataan",
+    category: "Premium day tour",
+    location: "Bataan",
+    duration: "Day tour",
+    price: "From PHP 2,999",
+    description:
+      "Choose a premium day at La Jolla, Las Casas, or Rancho Bernardo with private transfers and curated inclusions.",
+    tags: ["New", "Premium", "Private transfer"],
+  }),
+  offer(24, {
+    title: "PAGASA Educational Tour",
+    group: "educational",
+    category: "School group tour",
+    location: "Manila",
+    duration: "6 to 8 hours",
+    price: "PHP 950",
+    description:
+      "A large-group learning trip covering Intramuros, the PAGASA Planetarium and weather facilities, and the National Museum.",
+    tags: ["New", "Educational", "Bus transfer"],
+  }),
+  offer(25, {
+    title: "Intramuros Historical Tour",
+    group: "educational",
+    category: "Heritage walking tour",
+    location: "Intramuros, Manila",
+    duration: "Approximately 3 hours",
+    price: "From PHP 950",
+    description:
+      "A guided Intramuros route through Fort Santiago, Plaza Roma, Manila Cathedral, San Agustin Church, Casa Manila, and more.",
+    tags: ["New", "Educational", "Heritage"],
+  }),
 ];
 
 export const trustPoints = [
-  "Hassle-free travel coordination",
-  "Local tour and destination assistance",
-  "Suitable for families, schools, companies, and groups",
-  "Hotel and resort booking support",
-  "Customized itineraries based on customer needs",
-  "Convenient transportation and van transfer assistance",
+  {
+    title: "Custom trip planning",
+    text: "Itineraries can be shaped around your destination, schedule, group size, and travel purpose.",
+    icon: "route",
+  },
+  {
+    title: "Transport coordination",
+    text: "Private vans, airport transfers, boat transfers, and pickup arrangements can be coordinated with your tour.",
+    icon: "bus",
+  },
+  {
+    title: "Stays and experiences",
+    text: "Hotel, resort, guesthouse, heritage, beach, and island-hopping options in one coordinated plan.",
+    icon: "hotel",
+  },
+  {
+    title: "Group-ready assistance",
+    text: "Practical support for families, companies, schools, and organized groups before and during the trip.",
+    icon: "users",
+  },
 ];

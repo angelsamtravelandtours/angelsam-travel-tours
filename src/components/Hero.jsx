@@ -1,33 +1,64 @@
+import { ArrowRight, MapPin, Route, UsersRound } from "lucide-react";
 import heroImage from "../assets/images/palawan-hero.jpg";
+
+const highlights = [
+  {
+    icon: MapPin,
+    label: "Philippines-wide",
+    text: "Tours planned from our Bataan base",
+  },
+  {
+    icon: Route,
+    label: "25 tour offers",
+    text: "Day trips to multi-day stays",
+  },
+  {
+    icon: UsersRound,
+    label: "Built for groups",
+    text: "Families, schools, and companies",
+  },
+];
 
 function Hero() {
   return (
-    <section className="hero section" id="home">
-      <div className="container hero-grid">
+    <section className="hero" id="home" aria-labelledby="hero-title">
+      <img
+        className="hero-background"
+        src={heroImage}
+        alt="Aerial view of a Philippine coastline with clear blue water"
+        fetchPriority="high"
+      />
+      <div className="hero-overlay" />
+
+      <div className="container hero-content">
         <div className="hero-copy">
-          <p className="eyebrow">AngelSam Travel & Tours</p>
-          <h1>Crafting journeys beyond ordinary travel</h1>
+          <p className="eyebrow eyebrow-light">Philippines-wide travel planning</p>
+          <h1 id="hero-title">AngelSam Travel & Tours</h1>
           <p className="hero-lede">
-            AngelSam Travel & Tours provides hassle-free travel solutions for local tours,
-            hotel bookings, transportation, educational trips, corporate outings, and
-            customized itineraries.
+            Curated Bataan experiences and getaways across the Philippines, with group
+            tours, stays, and transfers planned with practical local support.
           </p>
           <div className="hero-actions">
-            <a className="button button-primary" href="#offers">
-              View Offers
+            <a className="button button-accent" href="#offers">
+              Explore 25 offers
+              <ArrowRight aria-hidden="true" size={18} />
             </a>
-            <a className="button button-secondary" href="#contact">
-              Contact Us
+            <a className="button button-ghost" href="#contact">
+              Plan your trip
             </a>
           </div>
         </div>
 
-        <div className="hero-media" aria-label="Coastal travel destination in the Philippines">
-          <img src={heroImage} alt="A scenic Philippine island coastline viewed from above" />
-          <div className="itinerary-card">
-            <span>Curated travel support</span>
-            <strong>Local tours, transfers, stays, and group itineraries</strong>
-          </div>
+        <div className="hero-highlights" aria-label="AngelSam highlights">
+          {highlights.map(({ icon: Icon, label, text }) => (
+            <div className="hero-highlight" key={label}>
+              <Icon aria-hidden="true" size={22} />
+              <span>
+                <strong>{label}</strong>
+                <small>{text}</small>
+              </span>
+            </div>
+          ))}
         </div>
       </div>
     </section>

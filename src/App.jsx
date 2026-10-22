@@ -11,8 +11,11 @@ import WhyChooseUs from "./components/WhyChooseUs.jsx";
 function App() {
   return (
     <>
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
       <Header />
-      <main>
+      <main id="main-content">
         <Hero />
         <Services />
         <About />

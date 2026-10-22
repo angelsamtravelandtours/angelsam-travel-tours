@@ -1,10 +1,18 @@
 export const contactDetails = {
   phone: "+63 905 944 8960",
   phoneRaw: "+639059448960",
+  whatsappPhone: "639059448960",
   email: "angelsamtravelandtours@gmail.com",
-  facebook: "AngelSam Travel & Tours",
-  facebookUrl: "https://www.facebook.com/search/top?q=AngelSam%20Travel%20%26%20Tours",
-  location: "Mariveles, Bataan",
-  whatsappUrl: "https://wa.me/639059448960",
-  viberUrl: "viber://chat?number=%2B639059448960",
+  location: "Zamora St., Poblacion, Mariveles, Bataan",
+  whatsappUrl: "https://api.whatsapp.com/send",
 };
+
+export function buildWhatsAppUrl(message = "") {
+  const params = new URLSearchParams({ phone: contactDetails.whatsappPhone });
+
+  if (message) {
+    params.set("text", message);
+  }
+
+  return `${contactDetails.whatsappUrl}?${params.toString()}`;
+}

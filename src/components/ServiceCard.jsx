@@ -1,29 +1,47 @@
-function ServiceCard({ service, index, onOpen }) {
+import { ArrowUpRight, Clock3, MapPin } from "lucide-react";
+
+function ServiceCard({ service, onOpen }) {
   return (
-    <button
-      className="service-card"
-      type="button"
-      onClick={() => onOpen(service)}
-      aria-label={`View full details for ${service.title}`}
-    >
-      <span className="service-cover" aria-hidden="true">
-        <img src={service.cover} alt="" />
-        <span className="service-cover-shade" />
-        <span className="service-cover-content">
-          <span className="service-topline">
-            <span className="service-number">{String(index + 1).padStart(2, "0")}</span>
-            <span className="service-category">{service.category}</span>
+    <article className="service-card">
+      <button
+        className="service-image-button"
+        type="button"
+        onClick={() => onOpen(service)}
+        aria-label={`View package details for ${service.title}`}
+      >
+        <img src={service.cover} alt="" loading="lazy" />
+        <span className="service-number">{String(service.id).padStart(2, "0")}</span>
+        {service.isNew ? <span className="new-badge service-new-badge">New</span> : null}
+      </button>
+
+      <div className="service-card-body">
+        <p className="service-category">{service.category}</p>
+        <h3>{service.title}</h3>
+        <div className="service-meta">
+          <span>
+            <MapPin aria-hidden="true" size={16} />
+            {service.location}
           </span>
-          <h3>{service.title}</h3>
-        </span>
-      </span>
-      <span className="service-card-body">
-        <span>{service.description}</span>
-        <span className="service-action">
-          {service.poster ? "View full details" : "Details to follow"}
-        </span>
-      </span>
-    </button>
+          <span>
+            <Clock3 aria-hidden="true" size={16} />
+            {service.duration}
+          </span>
+        </div>
+        <p className="service-description">{service.description}</p>
+        <div className="service-card-footer">
+          <strong>{service.price}</strong>
+          <button
+            className="service-action"
+            type="button"
+            onClick={() => onOpen(service)}
+            aria-label={`View ${service.title}`}
+          >
+            View package
+            <ArrowUpRight aria-hidden="true" size={17} />
+          </button>
+        </div>
+      </div>
+    </article>
   );
 }
 

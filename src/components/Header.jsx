@@ -1,10 +1,12 @@
-import { useState } from "react";
-import logo from "../assets/images/angelsam-logo.jpg";
+import { Menu, MessageCircle, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { buildWhatsAppUrl } from "../data/contact.js";
+import Brand from "./Brand.jsx";
 
 const navLinks = [
-  { label: "Home", href: "#home" },
   { label: "Offers", href: "#offers" },
   { label: "About", href: "#about" },
+  { label: "Services", href: "#services" },
   { label: "Reviews", href: "#reviews" },
   { label: "Contact", href: "#contact" },
 ];
@@ -12,32 +14,38 @@ const navLinks = [
 function Header() {
   const [isOpen, setIsOpen] = useState(false);
 
+  useEffect(() => {
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, []);
+
   const closeMenu = () => setIsOpen(false);
 
   return (
     <header className="site-header">
       <nav className="nav container" aria-label="Primary navigation">
-        <a className="brand" href="#home" onClick={closeMenu} aria-label="AngelSam Travel & Tours home">
-          <img
-            className="brand-logo"
-            src={logo}
-            alt="AngelSam Travel & Tours"
-          />
+        <a className="brand" href="#home" onClick={closeMenu} aria-label="AngelSam home">
+          <Brand artwork />
         </a>
 
         <button
-          className="menu-toggle"
+          className="icon-button menu-toggle"
           type="button"
-          aria-label="Toggle navigation menu"
+          aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={isOpen}
+          aria-controls="primary-menu"
           onClick={() => setIsOpen((current) => !current)}
         >
-          <span />
-          <span />
-          <span />
+          {isOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
         </button>
 
-        <div className={`nav-panel ${isOpen ? "is-open" : ""}`}>
+        <div className={`nav-panel ${isOpen ? "is-open" : ""}`} id="primary-menu">
           <ul className="nav-links">
             {navLinks.map((link) => (
               <li key={link.href}>
@@ -47,8 +55,17 @@ function Header() {
               </li>
             ))}
           </ul>
-          <a className="button button-accent nav-cta" href="#contact" onClick={closeMenu}>
-            Inquire Now
+          <a
+            className="button button-primary nav-cta"
+            href={buildWhatsAppUrl(
+              "Hello AngelSam Travel & Tours, I would like to inquire about a trip."
+            )}
+            target="_blank"
+            rel="noreferrer"
+            onClick={closeMenu}
+          >
+            <MessageCircle aria-hidden="true" size={18} />
+            Inquire
           </a>
         </div>
       </nav>

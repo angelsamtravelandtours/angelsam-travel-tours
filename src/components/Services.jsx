@@ -1,137 +1,117 @@
-import { useEffect, useState } from "react";
-import { services } from "../data/services.js";
+import { useCallback, useMemo, useState } from "react";
+import { offerFilters, services } from "../data/services.js";
+import OfferModal from "./OfferModal.jsx";
 import SectionTitle from "./SectionTitle.jsx";
 import ServiceCard from "./ServiceCard.jsx";
 
+const INITIAL_VISIBLE = 9;
+
 function Services() {
+  const [activeFilter, setActiveFilter] = useState("all");
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
   const [selectedService, setSelectedService] = useState(null);
+
+  const filteredServices = useMemo(
+    () =>
+      activeFilter === "all"
+        ? services
+        : services.filter((service) => service.group === activeFilter),
+    [activeFilter]
+  );
+
+  const visibleServices = filteredServices.slice(0, visibleCount);
+  const remainingCount = filteredServices.length - visibleServices.length;
+
+  const closeModal = useCallback(() => setSelectedService(null), []);
 
   const handleInquiryClick = (service) => {
     setSelectedService(null);
 
     window.setTimeout(() => {
-      const form = document.querySelector("#inquiry-form");
-
-      form?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.querySelector("#inquiry-form")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
       window.dispatchEvent(
         new CustomEvent("angelsam:inquire-tour", {
           detail: { title: service.title },
         })
       );
-    }, 80);
+    }, 100);
   };
 
-  useEffect(() => {
-    if (!selectedService) {
-      document.body.style.overflow = "";
-      return undefined;
-    }
-
-    document.body.style.overflow = "hidden";
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        setSelectedService(null);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [selectedService]);
-
   return (
-    <section className="section section-muted" id="offers">
+    <section className="section offers-section" id="offers">
       <div className="container">
-        <SectionTitle
-          eyebrow="Offers"
-          title="Tour Packages and Offers"
-          text="Browse AngelSam Travel & Tours packages. Select a card to view the full poster details when available."
-          align="center"
-        />
-        <div className="services-grid">
-          {services.map((service, index) => (
+        <div className="offers-heading-row">
+          <SectionTitle
+            eyebrow="Packages"
+            title="Find the trip that fits your group"
+            text="Explore Bataan and Corregidor experiences, nationwide getaways, and educational tours. Open any offer to review its official rates, inclusions, and itinerary."
+          />
+          <p className="offer-count" aria-live="polite">
+            <strong>{filteredServices.length}</strong>
+            <span>{filteredServices.length === 1 ? "offer" : "offers"}</span>
+          </p>
+        </div>
+
+        <div className="offer-filters" role="group" aria-label="Filter tour offers">
+          {offerFilters.map((filter) => {
+            const count =
+              filter.id === "all"
+                ? services.length
+                : services.filter((service) => service.group === filter.id).length;
+
+            return (
+              <button
+                className={`filter-button ${activeFilter === filter.id ? "is-active" : ""}`}
+                type="button"
+                aria-pressed={activeFilter === filter.id}
+                key={filter.id}
+                onClick={() => {
+                  setActiveFilter(filter.id);
+                  setVisibleCount(INITIAL_VISIBLE);
+                }}
+              >
+                {filter.label}
+                <span>{count}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div
+          className="services-grid"
+          aria-label={`${filteredServices.length} tour offers`}
+        >
+          {visibleServices.map((service) => (
             <ServiceCard
-              key={service.title}
+              key={service.id}
               service={service}
-              index={index}
               onOpen={setSelectedService}
             />
           ))}
         </div>
+
+        {remainingCount > 0 ? (
+          <div className="show-more-row">
+            <button
+              className="button button-secondary"
+              type="button"
+              onClick={() => setVisibleCount(filteredServices.length)}
+            >
+              Show {remainingCount} more {remainingCount === 1 ? "offer" : "offers"}
+            </button>
+          </div>
+        ) : null}
       </div>
 
       {selectedService ? (
-        <div
-          className="offer-modal-backdrop"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              setSelectedService(null);
-            }
-          }}
-        >
-          <section
-            className="offer-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="offer-modal-title"
-          >
-            <div className="offer-modal-header">
-              <div>
-                <p className="offer-modal-category">{selectedService.category}</p>
-                <h2 id="offer-modal-title">{selectedService.title}</h2>
-              </div>
-              <button
-                className="offer-modal-close"
-                type="button"
-                aria-label="Close offer details"
-                onClick={() => setSelectedService(null)}
-              >
-                X
-              </button>
-            </div>
-            <div className="offer-modal-body">
-              {selectedService.poster ? (
-                <>
-                  <div className="offer-poster-frame">
-                    <img src={selectedService.poster} alt={selectedService.posterAlt} />
-                  </div>
-                  <div className="offer-modal-actions">
-                    <a
-                      className="button button-secondary"
-                      href={selectedService.poster}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Open Full-size Poster
-                    </a>
-                    <button
-                      className="button button-primary"
-                      type="button"
-                      onClick={() => handleInquiryClick(selectedService)}
-                    >
-                      Inquire About This Tour
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <div className="offer-details-fallback">
-                  <h3>Poster to be added</h3>
-                  <p>{selectedService.description}</p>
-                  <button
-                    className="button button-primary"
-                    type="button"
-                    onClick={() => handleInquiryClick(selectedService)}
-                  >
-                    Inquire About This Tour
-                  </button>
-                </div>
-              )}
-            </div>
-          </section>
-        </div>
+        <OfferModal
+          service={selectedService}
+          onClose={closeModal}
+          onInquire={handleInquiryClick}
+        />
       ) : null}
     </section>
   );
