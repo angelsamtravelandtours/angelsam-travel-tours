@@ -1,313 +1,259 @@
-import {
-  Copy,
-  Mail,
-  MapPin,
-  MessageCircle,
-  Phone,
-  Send,
-} from "lucide-react";
-import { useEffect, useState } from "react";
+import { ArrowUpRight, Copy, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { buildWhatsAppUrl, contactDetails } from "../data/contact.js";
 import { services } from "../data/services.js";
 import SectionTitle from "./SectionTitle.jsx";
 
-const travelInterests = services.map((service) => service.title);
+const contactFields = [
+  { name: "name", label: "Full name", autoComplete: "name", required: true, maxLength: 100 },
+  { name: "phone", label: "Phone number", type: "tel", autoComplete: "tel", required: true, maxLength: 40 },
+  { name: "email", label: "Email address", type: "email", autoComplete: "email", maxLength: 160, wide: true },
+];
 
-function getLocalDateValue() {
+const tripFields = [
+  { name: "interest", label: "Package or destination", required: true, wide: true },
+  { name: "travelDate", label: "Preferred travel date", type: "date" },
+  { name: "pickupLocation", label: "Pickup location", placeholder: "City or municipality", maxLength: 100 },
+  { name: "adults", label: "Adults", type: "number", inputMode: "numeric", min: "1" },
+  { name: "children", label: "Children", type: "number", inputMode: "numeric", min: "0" },
+  { name: "message", label: "Trip notes", maxLength: 600, wide: true },
+];
+
+const fieldGroups = [
+  { label: "Trip details", fields: tripFields },
+  { label: "Your contact details", fields: contactFields },
+];
+
+function localDate() {
   const now = new Date();
-  const localTime = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
-  return localTime.toISOString().slice(0, 10);
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+}
+
+function validateInquiry(form, minimumDate) {
+  const errors = {};
+
+  for (const { name, required, label } of [...tripFields, ...contactFields]) {
+    const field = form.elements.namedItem(name);
+    if (field.validity.badInput || field.validity.stepMismatch || (name !== "travelDate" && field.validity.rangeUnderflow)) {
+      errors[name] = name === "travelDate" ? "Enter a valid travel date." : `Enter a whole number of ${label.toLowerCase()} (minimum ${field.min}).`;
+    } else if (required && !field.value.trim()) {
+      errors[name] = name === "interest" ? "Choose a package or custom itinerary." : `Enter your ${label.toLowerCase()}.`;
+    } else if (field.validity.typeMismatch) {
+      errors[name] = "Enter an email address in the format name@example.com.";
+    } else if (name === "travelDate" && field.value && field.value < minimumDate) {
+      errors[name] = "Choose today or a future date.";
+    }
+  }
+
+  return errors;
 }
 
 function buildInquiryMessage(form) {
-  const formData = new FormData(form);
+  const values = new FormData(form);
+  const value = (name, fallback) => values.get(name)?.trim() || fallback;
+  const packageName = form.elements.interest.selectedOptions[0].textContent;
 
   return [
     "Hello AngelSam Travel & Tours,",
     "",
     "I would like to request a travel quotation.",
     "",
-    `Name: ${formData.get("name")}`,
-    `Phone: ${formData.get("phone")}`,
-    `Email: ${formData.get("email") || "Not provided"}`,
-    `Package: ${formData.get("interest")}`,
-    `Preferred date: ${formData.get("travelDate") || "Flexible / not provided"}`,
-    `Adults: ${formData.get("adults") || "Not provided"}`,
-    `Children: ${formData.get("children") || "0"}`,
-    `Pickup location: ${formData.get("pickupLocation") || "Not provided"}`,
+    `Name: ${value("name")}`,
+    `Phone: ${value("phone")}`,
+    `Email: ${value("email", "Not provided")}`,
+    `Package: ${packageName}`,
+    `Preferred date: ${value("travelDate", "Flexible")}`,
+    `Adults: ${value("adults", "Not provided")}`,
+    `Children: ${value("children", "Not provided")}`,
+    `Pickup location: ${value("pickupLocation", "Not provided")}`,
     "",
     "Trip notes:",
-    formData.get("message") || "No additional notes.",
+    value("message", "No additional notes."),
   ].join("\n");
 }
 
-function buildEmailUrl(message) {
-  const subject = "Travel quotation request";
-  return `mailto:${contactDetails.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
-}
-
-async function copyText(text) {
-  if (navigator.clipboard?.writeText) {
-    await navigator.clipboard.writeText(text);
-    return;
-  }
-
-  const textArea = document.createElement("textarea");
-  textArea.value = text;
-  textArea.style.position = "fixed";
-  textArea.style.opacity = "0";
-  document.body.appendChild(textArea);
-  textArea.select();
-  document.execCommand("copy");
-  textArea.remove();
-}
-
-function Contact() {
+function Contact({ inquiry }) {
   const [selectedInterest, setSelectedInterest] = useState("");
-  const [promptedTour, setPromptedTour] = useState("");
-  const [sendMethod, setSendMethod] = useState("whatsapp");
+  const [minimumDate, setMinimumDate] = useState(localDate);
+  const [errors, setErrors] = useState({});
   const [feedback, setFeedback] = useState("");
-  const minimumTravelDate = getLocalDateValue();
+  const [copyDraft, setCopyDraft] = useState("");
+  const formRef = useRef(null);
+  const draftRef = useRef(null);
+  const revision = useRef(0);
 
   useEffect(() => {
-    const handleTourInquiry = (event) => {
-      const title = event.detail?.title;
+    if (!inquiry) return;
 
-      if (!title) {
-        return;
-      }
+    revision.current += 1;
+    setSelectedInterest(String(inquiry.id));
+    setErrors((current) => ({ ...current, interest: undefined }));
+    setFeedback("");
+    setCopyDraft("");
+    const form = formRef.current;
+    form.scrollIntoView({ block: "start" });
+    form.elements.interest.focus({ preventScroll: true });
+  }, [inquiry]);
 
-      setSelectedInterest(title);
-      setPromptedTour(title);
-      setFeedback("");
+  useEffect(() => {
+    if (!copyDraft) return;
+    draftRef.current?.focus();
+    draftRef.current?.select();
+  }, [copyDraft]);
 
-      window.setTimeout(() => {
-        document
-          .querySelector('#inquiry-form input[name="name"]')
-          ?.focus({ preventScroll: true });
-      }, 240);
-    };
+  function handleFormChange(event) {
+    revision.current += 1;
+    setErrors((current) => ({ ...current, [event.target.name]: undefined }));
+    setFeedback("");
+    setCopyDraft("");
+  }
 
-    window.addEventListener("angelsam:inquire-tour", handleTourInquiry);
-    return () => window.removeEventListener("angelsam:inquire-tour", handleTourInquiry);
-  }, []);
+  function handleFieldBlur(event) {
+    const field = event.target;
+    if (!field.name || (!field.value && !field.validity?.badInput)) return;
+    const error = validateInquiry(event.currentTarget, localDate())[field.name];
+    if (error) setErrors((current) => ({ ...current, [field.name]: error }));
+  }
 
-  const handleSubmit = (event) => {
+  async function handleSubmit(event) {
     event.preventDefault();
-    const message = buildInquiryMessage(event.currentTarget);
+    const form = event.currentTarget;
+    const today = localDate();
+    const validationErrors = validateInquiry(form, today);
+    const firstError = Object.keys(validationErrors)[0];
+    const currentRevision = ++revision.current;
+    setMinimumDate(today);
+    setErrors(validationErrors);
+    setFeedback("");
+    setCopyDraft("");
 
-    if (sendMethod === "email") {
-      window.location.href = buildEmailUrl(message);
-      setFeedback("Your email app opened with the inquiry. Review it, then tap send.");
-    } else {
-      window.open(buildWhatsAppUrl(message), "_blank", "noopener,noreferrer");
-      setFeedback("WhatsApp opened with your inquiry. Review it there, then tap send.");
+    if (firstError) {
+      form.elements.namedItem(firstError).focus();
+      return;
     }
 
-    setPromptedTour("");
-  };
+    const message = buildInquiryMessage(form);
+    const channel = event.nativeEvent.submitter?.value ?? "whatsapp";
 
-  const handleCopy = async (event) => {
-    const form = event.currentTarget.form;
+    if (channel === "email") {
+      const subject = encodeURIComponent("Travel quotation request");
+      setFeedback("Send the draft from your email app. You can also copy the inquiry below.");
+      const body = encodeURIComponent(message.replace(/\r?\n/g, "\r\n"));
+      window.location.href = `mailto:${contactDetails.email}?subject=${subject}&body=${body}`;
+      return;
+    }
 
-    if (!form.reportValidity()) {
+    if (channel === "whatsapp") {
+      setFeedback("Send the draft in WhatsApp. If it doesn't open, use email or copy the inquiry.");
+      window.open(buildWhatsAppUrl(message), "_blank", "noopener,noreferrer");
       return;
     }
 
     try {
-      await copyText(buildInquiryMessage(form));
-      setFeedback("Inquiry details copied. You can paste them into SMS, Messenger, or any app.");
-      setPromptedTour("");
+      await navigator.clipboard.writeText(message);
+      if (revision.current === currentRevision) setFeedback("Inquiry copied. Paste it into an email or message.");
     } catch {
-      setFeedback("Copying was blocked by the browser. Please choose WhatsApp or email.");
+      if (revision.current !== currentRevision) return;
+      setCopyDraft(message);
+      setFeedback("Automatic copy is unavailable. Select and copy the draft below.");
     }
-  };
+  }
 
   return (
     <section className="section contact-section" id="contact">
       <div className="container contact-grid">
         <div className="contact-details">
           <SectionTitle
-            eyebrow="Plan your trip"
-            title="Start with the details you already know"
-            text="Share your preferred package, date, group size, and pickup point, then choose WhatsApp or email. You can also copy the details for any other app."
+            title="Plan your trip with us"
+            text="Tell us where you want to go and who’s coming. Our team can help with rates, availability, and a plan for your group."
           />
 
           <address className="contact-list">
             <a href={`tel:${contactDetails.phoneRaw}`}>
-              <Phone aria-hidden="true" size={20} />
-              <span>
-                <small>Call or text</small>
-                {contactDetails.phone}
-              </span>
+              <Phone aria-hidden="true" size={19} />
+              <span><small>Call or text</small>{contactDetails.phone}</span>
+              <ArrowUpRight aria-hidden="true" size={16} />
             </a>
             <a href={`mailto:${contactDetails.email}`}>
-              <Mail aria-hidden="true" size={20} />
-              <span>
-                <small>Email</small>
-                {contactDetails.email}
-              </span>
+              <Mail aria-hidden="true" size={19} />
+              <span><small>Email</small>{contactDetails.email}</span>
+              <ArrowUpRight aria-hidden="true" size={16} />
             </a>
-            <a href={buildWhatsAppUrl()} target="_blank" rel="noreferrer">
-              <MessageCircle aria-hidden="true" size={20} />
-              <span>
-                <small>WhatsApp</small>
-                Chat with AngelSam
-              </span>
+            <a href={buildWhatsAppUrl()} target="_blank" rel="noopener noreferrer">
+              <MessageCircle aria-hidden="true" size={19} />
+              <span><small>WhatsApp</small>Chat with AngelSam</span>
+              <ArrowUpRight aria-hidden="true" size={16} />
             </a>
             <p>
-              <MapPin aria-hidden="true" size={20} />
-              <span>
-                <small>Office</small>
-                {contactDetails.location}
-              </span>
+              <MapPin aria-hidden="true" size={19} />
+              <span><small>Office</small>{contactDetails.location}</span>
             </p>
           </address>
         </div>
 
-        <form
-          className={`contact-form ${promptedTour ? "is-ready" : ""}`}
-          id="inquiry-form"
-          onSubmit={handleSubmit}
-        >
+        <form className="contact-form" id="inquiry-form" ref={formRef} noValidate onSubmit={handleSubmit} onChange={handleFormChange} onBlur={handleFieldBlur}>
           <div className="form-heading form-wide">
-            <Send aria-hidden="true" size={22} />
-            <div>
-              <h2>Request a quotation</h2>
-              <p>Fields marked with an asterisk are required.</p>
-            </div>
+            <h3>Request a quote</h3>
+            <p>Fields marked * are required.</p>
           </div>
 
-          {promptedTour ? (
-            <p className="form-note form-wide" role="status">
-              Selected package: <strong>{promptedTour}</strong>
-            </p>
-          ) : null}
+          {fieldGroups.map(({ label: groupLabel, fields }) => (
+            <fieldset className="form-section form-wide" key={groupLabel}>
+              <legend>{groupLabel}</legend>
+              <div className="form-fields">
+                {fields.map(({ label, wide, name, ...props }) => {
+                  const error = errors[name];
+                  const field = {
+                    ...props,
+                    name,
+                    "aria-invalid": error ? true : undefined,
+                    "aria-describedby": error ? `error-${name}` : undefined,
+                  };
 
-          <label>
-            Full name *
-            <input name="name" type="text" autoComplete="name" required />
-          </label>
-          <label>
-            Phone number *
-            <input name="phone" type="tel" autoComplete="tel" required />
-          </label>
-          <label className="form-wide">
-            Email address
-            <input name="email" type="email" autoComplete="email" />
-          </label>
-          <label className="form-wide">
-            Package or destination *
-            <select
-              name="interest"
-              value={selectedInterest}
-              onChange={(event) => {
-                setSelectedInterest(event.target.value);
-                setPromptedTour("");
-                setFeedback("");
-              }}
-              required
-            >
-              <option value="" disabled>
-                Select an offer
-              </option>
-              {travelInterests.map((interest) => (
-                <option key={interest} value={interest}>
-                  {interest}
-                </option>
-              ))}
-              <option value="Custom itinerary">Custom itinerary</option>
-            </select>
-          </label>
-          <label>
-            Preferred travel date
-            <input name="travelDate" type="date" min={minimumTravelDate} />
-          </label>
-          <label>
-            Pickup location
-            <input name="pickupLocation" type="text" placeholder="City or municipality" />
-          </label>
-          <label>
-            Number of adults
-            <input name="adults" type="number" min="1" inputMode="numeric" />
-          </label>
-          <label>
-            Number of children
-            <input name="children" type="number" min="0" inputMode="numeric" />
-          </label>
-          <label className="form-wide">
-            Trip notes
-            <textarea
-              name="message"
-              rows="4"
-              placeholder="Tell us about your group, schedule, or special requests."
-            />
-          </label>
+                  return (
+                    <label className={wide ? "form-wide" : undefined} key={name}>
+                      <span>{label}{props.required ? " *" : ""}</span>
+                      {name === "interest" ? (
+                        <select {...field} value={selectedInterest} onChange={(event) => setSelectedInterest(event.target.value)}>
+                          <option value="" disabled>Select a package</option>
+                          {services.map((service) => <option key={service.id} value={service.id}>{service.title}</option>)}
+                          <option value="custom">Custom itinerary</option>
+                        </select>
+                      ) : name === "message" ? (
+                        <textarea {...field} rows={3} placeholder="Itinerary ideas or special requests" />
+                      ) : (
+                        <input {...field} min={name === "travelDate" ? minimumDate : props.min} onFocus={name === "travelDate" ? () => setMinimumDate(localDate()) : undefined} />
+                      )}
+                      {error ? <span className="field-error" id={`error-${name}`}>{error}</span> : null}
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+          ))}
 
-          <fieldset className="send-method form-wide">
-            <legend>Send inquiry via</legend>
-            <div className="send-method-options">
-              <label
-                className={`send-method-option ${sendMethod === "whatsapp" ? "is-active" : ""}`}
-              >
-                <input
-                  type="radio"
-                  name="sendMethod"
-                  value="whatsapp"
-                  checked={sendMethod === "whatsapp"}
-                  onChange={() => {
-                    setSendMethod("whatsapp");
-                    setFeedback("");
-                  }}
-                />
-                <MessageCircle aria-hidden="true" size={20} />
-                <span>
-                  WhatsApp
-                  <small>Open a ready-to-send chat</small>
-                </span>
-              </label>
-              <label
-                className={`send-method-option ${sendMethod === "email" ? "is-active" : ""}`}
-              >
-                <input
-                  type="radio"
-                  name="sendMethod"
-                  value="email"
-                  checked={sendMethod === "email"}
-                  onChange={() => {
-                    setSendMethod("email");
-                    setFeedback("");
-                  }}
-                />
-                <Mail aria-hidden="true" size={20} />
-                <span>
-                  Email
-                  <small>Use your email app instead</small>
-                </span>
-              </label>
+          <div className="form-wide form-send">
+            <h4>Send your inquiry</h4>
+            <p>Review the draft before sending it through your chosen channel.</p>
+            <div className="form-actions">
+              <button className="button button-primary" type="submit" name="channel" value="whatsapp">
+                <MessageCircle aria-hidden="true" size={17} /> WhatsApp
+              </button>
+              <button className="button button-secondary" type="submit" name="channel" value="email">
+                <Mail aria-hidden="true" size={17} /> Email
+              </button>
+              <button className="button button-secondary" type="submit" name="channel" value="copy">
+                <Copy aria-hidden="true" size={17} /> Copy inquiry
+              </button>
             </div>
-          </fieldset>
-
-          <div className="form-actions form-wide">
-            <button className="button button-primary" type="submit">
-              {sendMethod === "whatsapp" ? (
-                <MessageCircle aria-hidden="true" size={18} />
-              ) : (
-                <Mail aria-hidden="true" size={18} />
-              )}
-              Continue in {sendMethod === "whatsapp" ? "WhatsApp" : "Email"}
-            </button>
-            <button className="button button-secondary" type="button" onClick={handleCopy}>
-              <Copy aria-hidden="true" size={18} />
-              Copy inquiry
-            </button>
+            <p className="form-feedback" role="status">{feedback}</p>
+            {copyDraft ? (
+              <label className="copy-draft">
+                Inquiry draft
+                <textarea ref={draftRef} value={copyDraft} rows={6} readOnly />
+              </label>
+            ) : null}
           </div>
-
-          {feedback ? (
-            <p className="form-success form-wide" role="status">
-              {feedback}
-            </p>
-          ) : null}
         </form>
       </div>
     </section>

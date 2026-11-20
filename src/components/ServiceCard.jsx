@@ -3,20 +3,13 @@ import { ArrowUpRight, Clock3, MapPin } from "lucide-react";
 function ServiceCard({ service, onOpen }) {
   return (
     <article className="service-card">
-      <button
-        className="service-image-button"
-        type="button"
-        onClick={() => onOpen(service)}
-        aria-label={`View package details for ${service.title}`}
-      >
-        <img src={service.cover} alt="" loading="lazy" />
-        <span className="service-number">{String(service.id).padStart(2, "0")}</span>
-        {service.isNew ? <span className="new-badge service-new-badge">New</span> : null}
-      </button>
+      <div className="service-image">
+        <img src={service.cover} alt="" loading="lazy" decoding="async" />
+      </div>
 
       <div className="service-card-body">
         <p className="service-category">{service.category}</p>
-        <h3>{service.title}</h3>
+        <h4>{service.title}</h4>
         <div className="service-meta">
           <span>
             <MapPin aria-hidden="true" size={16} />
@@ -27,17 +20,20 @@ function ServiceCard({ service, onOpen }) {
             {service.duration}
           </span>
         </div>
-        <p className="service-description">{service.description}</p>
         <div className="service-card-footer">
-          <strong>{service.price}</strong>
+          <div>
+            <strong>{service.price} per person</strong>
+            {service.rateNote ? <small>{service.rateNote}</small> : null}
+          </div>
           <button
             className="service-action"
             type="button"
             onClick={() => onOpen(service)}
             aria-label={`View ${service.title}`}
+            title="View package"
           >
-            View package
-            <ArrowUpRight aria-hidden="true" size={17} />
+            <span>Details</span>
+            <ArrowUpRight aria-hidden="true" size={19} />
           </button>
         </div>
       </div>

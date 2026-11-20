@@ -1,7 +1,6 @@
-function SectionTitle({ eyebrow, title, text, align = "left" }) {
+function SectionTitle({ title, text }) {
   return (
-    <div className={`section-title section-title-${align}`}>
-      {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
+    <div className="section-title">
       <h2>{title}</h2>
       {text ? <p>{text}</p> : null}
     </div>

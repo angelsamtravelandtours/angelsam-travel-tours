@@ -14,9 +14,7 @@ function WhyChooseUs() {
     <section className="section services-section" id="services">
       <div className="container">
         <SectionTitle
-          eyebrow="What we arrange"
-          title="The moving parts, coordinated"
-          text="Choose a ready-made package or ask for a trip shaped around your own group, pickup point, schedule, and priorities."
+          title="What we can arrange"
         />
         <div className="trust-grid">
           {trustPoints.map((point) => {

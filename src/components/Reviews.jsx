@@ -8,21 +8,18 @@ function Reviews() {
       <div className="container">
         <div className="reviews-heading-row">
           <SectionTitle
-            eyebrow="Guest messages"
-            title="Travelers remember the care behind the trip"
-            text="Messages shared by previous guests. Names are partially masked for privacy."
+            title="A word from our travelers"
           />
         </div>
         <div className="reviews-grid">
           {reviews.map((review) => (
             <article className="review-card" key={`${review.sender}-${review.sentTo}`}>
-              <Quote className="review-quote-icon" aria-hidden="true" size={30} />
+              <Quote className="review-quote-icon" aria-hidden="true" size={23} />
               <blockquote>
                 <p>{review.quote}</p>
               </blockquote>
               <footer>
                 <strong>{review.sender}</strong>
-                <span>Message sent to {review.sentTo}</span>
               </footer>
             </article>
           ))}
